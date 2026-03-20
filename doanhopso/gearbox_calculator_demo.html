@@ -1,0 +1,711 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gearbox Demo Calculator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-1: #f7f4ea;
+      --bg-2: #e7f2ec;
+      --surface: #fffdf7;
+      --ink: #1b1a16;
+      --muted: #6b675e;
+      --accent: #0b7a59;
+      --accent-2: #d36a2e;
+      --ok: #19713d;
+      --warn: #9c2612;
+      --card-shadow: 0 14px 40px rgba(24, 30, 20, 0.12);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Space Grotesk", "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(1200px 500px at 0% 10%, #dceee5 0%, transparent 65%),
+        radial-gradient(1000px 440px at 100% 85%, #ffe3d1 0%, transparent 60%),
+        linear-gradient(145deg, var(--bg-1), var(--bg-2));
+      min-height: 100vh;
+      padding: 28px;
+    }
+
+    .shell {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      gap: 18px;
+      grid-template-columns: 1.1fr 0.9fr;
+      animation: riseIn 480ms ease-out;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid rgba(27, 26, 22, 0.08);
+      border-radius: var(--radius);
+      box-shadow: var(--card-shadow);
+      padding: 20px;
+    }
+
+    .title {
+      margin: 0;
+      font-size: clamp(1.2rem, 2vw, 1.8rem);
+      letter-spacing: 0.3px;
+    }
+
+    .subtitle {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 0.96rem;
+    }
+
+    .sections {
+      display: grid;
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .section {
+      border: 1px solid rgba(27, 26, 22, 0.1);
+      border-radius: 12px;
+      padding: 14px;
+      background: #fff;
+      opacity: 0;
+      transform: translateY(8px);
+      animation: stepIn 450ms ease forwards;
+    }
+
+    .section:nth-child(1) { animation-delay: 50ms; }
+    .section:nth-child(2) { animation-delay: 110ms; }
+    .section:nth-child(3) { animation-delay: 170ms; }
+    .section:nth-child(4) { animation-delay: 230ms; }
+
+    .section h3 {
+      margin: 0 0 10px;
+      font-size: 1rem;
+      color: var(--accent);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .field {
+      display: grid;
+      gap: 6px;
+    }
+
+    label {
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    input {
+      width: 100%;
+      border: 1px solid rgba(27, 26, 22, 0.22);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 0.93rem;
+      font-family: "IBM Plex Mono", monospace;
+      background: #fff;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    .api-config {
+      margin-top: 14px;
+      border: 1px solid rgba(27, 26, 22, 0.12);
+      border-radius: 12px;
+      padding: 12px;
+      background: #fff;
+    }
+
+    .helper {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 0.83rem;
+      min-height: 1em;
+    }
+
+    button {
+      border: 0;
+      border-radius: 11px;
+      padding: 10px 14px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: "Space Grotesk", sans-serif;
+      transition: transform 120ms ease, opacity 120ms ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+    }
+
+    .primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .secondary {
+      background: #efe9dc;
+      color: #2c281f;
+    }
+
+    .results {
+      display: grid;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .result {
+      border: 1px dashed rgba(27, 26, 22, 0.24);
+      border-radius: 11px;
+      padding: 11px;
+      background: #fff;
+    }
+
+    .result h4 {
+      margin: 0 0 8px;
+      font-size: 0.94rem;
+      color: var(--accent-2);
+    }
+
+    .mono {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 0.88rem;
+      line-height: 1.45;
+      margin: 0;
+      white-space: pre-wrap;
+    }
+
+    .badge {
+      display: inline-block;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-left: 8px;
+    }
+
+    .ok {
+      background: #e6f7ec;
+      color: var(--ok);
+    }
+
+    .warn {
+      background: #fbe7e4;
+      color: var(--warn);
+    }
+
+    @keyframes riseIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes stepIn {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 900px) {
+      body { padding: 14px; }
+      .shell { grid-template-columns: 1fr; }
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="panel">
+      <h1 class="title">Demo tinh toan hop giam toc (2 cap non-tru)</h1>
+      <p class="subtitle">Thu nhanh mot bai toan theo bo cong thuc da nap vao formula_library.</p>
+
+      <div class="sections">
+        <div class="section">
+          <h3>UC02 - Dong co va ti so truyen</h3>
+          <div class="grid">
+            <div class="field"><label for="p_work">P_work (kW)</label><input id="p_work" type="number" step="0.001" value="5.5" /></div>
+            <div class="field"><label for="n_motor">n_motor (rpm)</label><input id="n_motor" type="number" step="1" value="1450" /></div>
+            <div class="field"><label for="n_output">n_output (rpm)</label><input id="n_output" type="number" step="0.1" value="59.2" /></div>
+            <div class="field"><label for="eta_belt">eta_belt</label><input id="eta_belt" type="number" step="0.001" value="0.96" /></div>
+            <div class="field"><label for="eta_bevel">eta_bevel</label><input id="eta_bevel" type="number" step="0.001" value="0.97" /></div>
+            <div class="field"><label for="eta_spur">eta_spur</label><input id="eta_spur" type="number" step="0.001" value="0.98" /></div>
+            <div class="field"><label for="eta_bearing">eta_bearing</label><input id="eta_bearing" type="number" step="0.001" value="0.99" /></div>
+            <div class="field"><label for="k_bearing">k_bearing</label><input id="k_bearing" type="number" step="1" value="3" /></div>
+          </div>
+        </div>
+
+        <div class="section">
+          <h3>UC03 - Bo truyen dai</h3>
+          <div class="grid">
+            <div class="field"><label for="d1">d1 (mm)</label><input id="d1" type="number" step="1" value="140" /></div>
+            <div class="field"><label for="d2">d2 (mm)</label><input id="d2" type="number" step="1" value="400" /></div>
+            <div class="field"><label for="a">a (mm)</label><input id="a" type="number" step="1" value="700" /></div>
+            <div class="field"><label for="p_allow">P_allow/belt (kW)</label><input id="p_allow" type="number" step="0.01" value="1.7" /></div>
+            <div class="field"><label for="c_alpha">c_alpha</label><input id="c_alpha" type="number" step="0.01" value="0.95" /></div>
+            <div class="field"><label for="c_length">c_length</label><input id="c_length" type="number" step="0.01" value="0.98" /></div>
+            <div class="field"><label for="k_service">k_service</label><input id="k_service" type="number" step="0.01" value="1.2" /></div>
+          </div>
+        </div>
+
+        <div class="section">
+          <h3>UC04 - Banh rang va kiem nghiem</h3>
+          <div class="grid">
+            <div class="field"><label for="u_stage">u_stage</label><input id="u_stage" type="number" step="0.01" value="2.92" /></div>
+            <div class="field"><label for="m">m (mm)</label><input id="m" type="number" step="0.1" value="4" /></div>
+            <div class="field"><label for="aw">a_w (mm)</label><input id="aw" type="number" step="1" value="210" /></div>
+            <div class="field"><label for="b">b (mm)</label><input id="b" type="number" step="1" value="45" /></div>
+            <div class="field"><label for="sigma_h">sigma_H (MPa)</label><input id="sigma_h" type="number" step="1" value="980" /></div>
+            <div class="field"><label for="sigma_h_allow">sigma_H_allow (MPa)</label><input id="sigma_h_allow" type="number" step="1" value="1100" /></div>
+            <div class="field"><label for="sigma_f">sigma_F (MPa)</label><input id="sigma_f" type="number" step="1" value="280" /></div>
+            <div class="field"><label for="sigma_f_allow">sigma_F_allow (MPa)</label><input id="sigma_f_allow" type="number" step="1" value="320" /></div>
+          </div>
+        </div>
+
+        <div class="section">
+          <h3>UC05 - Truc va o lan</h3>
+          <div class="grid">
+            <div class="field"><label for="n_shaft">n_shaft (rpm)</label><input id="n_shaft" type="number" step="0.1" value="496" /></div>
+            <div class="field"><label for="sigma_b">sigma_b (MPa)</label><input id="sigma_b" type="number" step="1" value="85" /></div>
+            <div class="field"><label for="tau_t">tau_t (MPa)</label><input id="tau_t" type="number" step="1" value="32" /></div>
+            <div class="field"><label for="sigma_allow">sigma_allow (MPa)</label><input id="sigma_allow" type="number" step="1" value="210" /></div>
+            <div class="field"><label for="fr">F_r (N)</label><input id="fr" type="number" step="1" value="3100" /></div>
+            <div class="field"><label for="fa">F_a (N)</label><input id="fa" type="number" step="1" value="900" /></div>
+            <div class="field"><label for="x_fac">X</label><input id="x_fac" type="number" step="0.01" value="1" /></div>
+            <div class="field"><label for="y_fac">Y</label><input id="y_fac" type="number" step="0.01" value="1.3" /></div>
+            <div class="field"><label for="c_dynamic">C_dynamic (kN)</label><input id="c_dynamic" type="number" step="0.1" value="40.5" /></div>
+            <div class="field"><label for="p_exp">p</label><input id="p_exp" type="number" step="0.1" value="3" /></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="api-config">
+        <div class="grid">
+          <div class="field"><label for="api_base">API base URL</label><input id="api_base" type="text" value="http://127.0.0.1:8000" /></div>
+          <div class="field"><label for="api_key">API write key</label><input id="api_key" type="password" placeholder="x-api-key" /></div>
+          <div class="field"><label for="project_code">Project code</label><input id="project_code" type="text" value="GBX-001" /></div>
+          <div class="field"><label for="version_no">Session version_no</label><input id="version_no" type="number" step="1" value="1" /></div>
+          <div class="field"><label for="created_by">created_by (optional)</label><input id="created_by" type="number" step="1" placeholder="null" /></div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="primary" id="btnCalc">Tinh bai toan</button>
+        <button class="secondary" id="btnSample">Nap du lieu mau GBX-001</button>
+        <button class="secondary" id="btnSave">Save ket qua len cloud</button>
+        <button class="secondary" id="btnReport">Load report tu cloud</button>
+      </div>
+      <p id="api_status" class="helper"></p>
+    </section>
+
+    <section class="panel">
+      <h2 class="title">Ket qua</h2>
+      <p class="subtitle">Hien thi tung buoc de doi chieu voi report cong thuc.</p>
+      <div class="results" id="results"></div>
+    </section>
+  </main>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let currentPayload = null;
+
+    function getQueryParam(name) {
+      return new URLSearchParams(globalThis.location.search).get(name);
+    }
+
+    async function getApiBaseFromConfigFile() {
+      try {
+        const res = await fetch("api_config.json", { cache: "no-store" });
+        if (!res.ok) {
+          return "";
+        }
+        const cfg = await res.json();
+        return String(cfg.apiBase || "").trim();
+      } catch (err) {
+        console.warn("Cannot read api_config.json", err);
+        return "";
+      }
+    }
+
+    async function resolveApiBase() {
+      const fromQuery = (getQueryParam("api_base") || "").trim();
+      if (fromQuery) {
+        return fromQuery;
+      }
+
+      const fromStorage = (localStorage.getItem("gearbox_api_base") || "").trim();
+      if (fromStorage) {
+        return fromStorage;
+      }
+
+      const fromFile = await getApiBaseFromConfigFile();
+      if (fromFile) {
+        return fromFile;
+      }
+
+      if (globalThis.location.hostname === "localhost" || globalThis.location.hostname === "127.0.0.1") {
+        return "http://127.0.0.1:8000";
+      }
+
+      return "https://gearbox-api.onrender.com";
+    }
+
+    function restoreApiKey() {
+      const key = localStorage.getItem("gearbox_api_key") || "";
+      $("api_key").value = key;
+    }
+
+    function persistApiConfig() {
+      localStorage.setItem("gearbox_api_base", $("api_base").value.trim());
+      localStorage.setItem("gearbox_api_key", $("api_key").value.trim());
+    }
+
+    function val(id) {
+      const n = Number($(id).value);
+      return Number.isFinite(n) ? n : 0;
+    }
+
+    function fmt(n, digits = 4) {
+      return Number(n).toLocaleString("en-US", {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: digits
+      });
+    }
+
+    function badge(ok) {
+      return ok
+        ? '<span class="badge ok">PASS</span>'
+        : '<span class="badge warn">FAIL</span>';
+    }
+
+    function render(rows) {
+      const host = $("results");
+      host.innerHTML = rows.map((r) => {
+        return `
+          <article class="result">
+            <h4>${r.title}${r.status === undefined ? "" : badge(r.status)}</h4>
+            <p class="mono">${r.text}</p>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function setApiStatus(msg) {
+      $("api_status").textContent = msg;
+    }
+
+    function buildRunsPayload(calcResult) {
+      return [
+        {
+          module: "motor_selection",
+          input_payload: calcResult.inputs.uc02,
+          result_payload: calcResult.outputs.uc02
+        },
+        {
+          module: "belt_design",
+          input_payload: calcResult.inputs.uc03,
+          result_payload: calcResult.outputs.uc03
+        },
+        {
+          module: "gear_strength",
+          input_payload: calcResult.inputs.uc04,
+          result_payload: calcResult.outputs.uc04
+        },
+        {
+          module: "shaft_design",
+          input_payload: calcResult.inputs.uc05,
+          result_payload: calcResult.outputs.uc05
+        }
+      ];
+    }
+
+    async function saveToCloud() {
+      try {
+        const calcResult = currentPayload || calculate();
+        const apiBase = $("api_base").value.trim().replace(/\/$/, "");
+        if (!apiBase) {
+          setApiStatus("Hay nhap API base URL.");
+          return;
+        }
+
+        const apiKey = $("api_key").value.trim();
+        if (!apiKey) {
+          setApiStatus("Hay nhap API write key (x-api-key).");
+          return;
+        }
+
+        const createdByRaw = $("created_by").value.trim();
+        const body = {
+          project_code: $("project_code").value.trim(),
+          version_no: Number($("version_no").value || 1),
+          created_by: createdByRaw ? Number(createdByRaw) : null,
+          runs: buildRunsPayload(calcResult)
+        };
+
+        setApiStatus("Dang save len cloud...");
+        const res = await fetch(`${apiBase}/api/calculation-runs`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-api-key": apiKey
+          },
+          body: JSON.stringify(body)
+        });
+
+        if (!res.ok) {
+          const txt = await res.text();
+          throw new Error(`HTTP ${res.status}: ${txt}`);
+        }
+
+        const data = await res.json();
+        setApiStatus(`Da luu ${data.inserted_runs} run(s) vao session_id=${data.session_id}.`);
+      } catch (err) {
+        setApiStatus(`Save that bai: ${err.message}`);
+      }
+    }
+
+    async function loadReportFromCloud() {
+      try {
+        const apiBase = $("api_base").value.trim().replace(/\/$/, "");
+        if (!apiBase) {
+          setApiStatus("Hay nhap API base URL.");
+          return;
+        }
+
+        const qs = new URLSearchParams({
+          project_code: $("project_code").value.trim(),
+          version_no: String(Number($("version_no").value || 1))
+        });
+
+        setApiStatus("Dang load report tu cloud...");
+        const res = await fetch(`${apiBase}/api/report?${qs.toString()}`);
+        if (!res.ok) {
+          const txt = await res.text();
+          throw new Error(`HTTP ${res.status}: ${txt}`);
+        }
+
+        const data = await res.json();
+        const list = data.items || [];
+        const summary = [
+          {
+            title: "Cloud report preview",
+            text: [
+              `Tong cong thuc: ${list.length}`,
+              `Project: ${$("project_code").value.trim()} | Version: ${Number($("version_no").value || 1)}`,
+              "3 dong dau:",
+              ...list.slice(0, 3).map((x) => `- [${x.module}] ${x.formula_code} | latest_run_no=${x.latest_run_no ?? "null"}`)
+            ].join("\n")
+          }
+        ];
+        render(summary);
+        setApiStatus("Da tai report cloud thanh cong.");
+      } catch (err) {
+        setApiStatus(`Load report that bai: ${err.message}`);
+      }
+    }
+
+    function calculate() {
+      const pWork = val("p_work");
+      const nMotor = val("n_motor");
+      const nOutput = val("n_output");
+      const etaBelt = val("eta_belt");
+      const etaBevel = val("eta_bevel");
+      const etaSpur = val("eta_spur");
+      const etaBearing = val("eta_bearing");
+      const kBearing = val("k_bearing");
+
+      const d1 = val("d1");
+      const d2 = val("d2");
+      const a = val("a");
+      const pAllow = val("p_allow");
+      const cAlpha = val("c_alpha");
+      const cLength = val("c_length");
+      const kService = val("k_service");
+
+      const uStage = val("u_stage");
+      const m = val("m");
+      const aw = val("aw");
+      const sigmaH = val("sigma_h");
+      const sigmaHAllow = val("sigma_h_allow");
+      const sigmaF = val("sigma_f");
+      const sigmaFAllow = val("sigma_f_allow");
+
+      const nShaft = val("n_shaft");
+      const sigmaB = val("sigma_b");
+      const tauT = val("tau_t");
+      const sigmaAllow = val("sigma_allow");
+      const fr = val("fr");
+      const fa = val("fa");
+      const xFac = val("x_fac");
+      const yFac = val("y_fac");
+      const cDynamic = val("c_dynamic");
+      const pExp = val("p_exp");
+
+      const etaTotal = etaBelt * etaBevel * etaSpur * Math.pow(etaBearing, kBearing);
+      const pRequired = etaTotal > 0 ? pWork / etaTotal : 0;
+      const uTotal = nOutput > 0 ? nMotor / nOutput : 0;
+
+      const vBelt = Math.PI * d1 * nMotor / 60000;
+      const alpha1 = a > 0 ? 180 - 57.3 * (d2 - d1) / a : 0;
+      const lBelt = a > 0 ? (2 * a + 1.57 * (d1 + d2) + ((d2 - d1) ** 2) / (4 * a)) : 0;
+      const pDesign = pRequired * kService;
+      const zBeltRaw = (pAllow * cAlpha * cLength) > 0 ? pDesign / (pAllow * cAlpha * cLength) : 0;
+      const zBelt = Math.ceil(zBeltRaw);
+
+      const z1 = (m * (uStage + 1)) > 0 ? (2 * aw) / (m * (uStage + 1)) : 0;
+      const z2 = uStage * z1;
+      const contactPass = sigmaH <= sigmaHAllow;
+      const bendingPass = sigmaF <= sigmaFAllow;
+
+      const tNm = nShaft > 0 ? 9550 * pRequired / nShaft : 0;
+      const sigmaEq = Math.sqrt(sigmaB ** 2 + 3 * tauT ** 2);
+      const nSafety = sigmaEq > 0 ? sigmaAllow / sigmaEq : 0;
+      const pEqN = xFac * fr + yFac * fa;
+      const pEqkN = pEqN / 1000;
+      const l10h = (nShaft > 0 && pEqkN > 0)
+        ? (1e6 / (60 * nShaft)) * Math.pow(cDynamic / pEqkN, pExp)
+        : 0;
+
+      const rows = [
+        {
+          title: "UC02 - Hieu suat, cong suat, ti so",
+          text: [
+            `eta_total = eta_belt*eta_bevel*eta_spur*eta_bearing^k = ${fmt(etaTotal, 5)}`,
+            `P_required = P_work/eta_total = ${fmt(pRequired)} kW`,
+            `u_total = n_motor/n_output = ${fmt(uTotal)}`
+          ].join("\n")
+        },
+        {
+          title: "UC03 - Bo truyen dai",
+          text: [
+            `v_belt = pi*d1*n1/60000 = ${fmt(vBelt)} m/s`,
+            `alpha1 = 180 - 57.3*(d2-d1)/a = ${fmt(alpha1)} deg`,
+            `L = 2a + 1.57*(d1+d2) + (d2-d1)^2/(4a) = ${fmt(lBelt)} mm`,
+            `P_design = P_required*k_service = ${fmt(pDesign)} kW`,
+            `z_raw = ${fmt(zBeltRaw)} => chon z = ${zBelt}`
+          ].join("\n")
+        },
+        {
+          title: "UC04 - Hinh hoc va check benh banh rang",
+          text: [
+            `z1 = 2*aw/(m*(u+1)) = ${fmt(z1)}`,
+            `z2 = u*z1 = ${fmt(z2)}`,
+            `sigma_H (${fmt(sigmaH)}) <= sigma_H_allow (${fmt(sigmaHAllow)})`,
+            `sigma_F (${fmt(sigmaF)}) <= sigma_F_allow (${fmt(sigmaFAllow)})`
+          ].join("\n"),
+          status: contactPass && bendingPass
+        },
+        {
+          title: "UC05 - Truc va o lan",
+          text: [
+            `T = 9550*P_required/n_shaft = ${fmt(tNm)} N.m`,
+            `sigma_eq = sqrt(sigma_b^2 + 3*tau_t^2) = ${fmt(sigmaEq)} MPa`,
+            `n_s = sigma_allow/sigma_eq = ${fmt(nSafety)}`,
+            `P_eq = X*F_r + Y*F_a = ${fmt(pEqN)} N (${fmt(pEqkN)} kN)`,
+            `L10h = (10^6/(60*n))*(C/P)^p = ${fmt(l10h, 1)} h`
+          ].join("\n"),
+          status: nSafety >= 1.5
+        }
+      ];
+
+      render(rows);
+      currentPayload = {
+        inputs: {
+          uc02: { pWork, nMotor, nOutput, etaBelt, etaBevel, etaSpur, etaBearing, kBearing },
+          uc03: { d1, d2, a, pAllow, cAlpha, cLength, kService },
+          uc04: { uStage, m, aw, b, sigmaH, sigmaHAllow, sigmaF, sigmaFAllow },
+          uc05: { nShaft, sigmaB, tauT, sigmaAllow, fr, fa, xFac, yFac, cDynamic, pExp }
+        },
+        outputs: {
+          uc02: { etaTotal, pRequired, uTotal },
+          uc03: { vBelt, alpha1, lBelt, pDesign, zBeltRaw, zBelt },
+          uc04: { z1, z2, contactPass, bendingPass },
+          uc05: { tNm, sigmaEq, nSafety, pEqN, pEqkN, l10h }
+        }
+      };
+      return currentPayload;
+    }
+
+    function loadSample() {
+      $("p_work").value = 5.5;
+      $("n_motor").value = 1450;
+      $("n_output").value = 59.2;
+      $("eta_belt").value = 0.96;
+      $("eta_bevel").value = 0.97;
+      $("eta_spur").value = 0.98;
+      $("eta_bearing").value = 0.99;
+      $("k_bearing").value = 3;
+
+      $("d1").value = 140;
+      $("d2").value = 400;
+      $("a").value = 700;
+      $("p_allow").value = 1.7;
+      $("c_alpha").value = 0.95;
+      $("c_length").value = 0.98;
+      $("k_service").value = 1.2;
+
+      $("u_stage").value = 2.92;
+      $("m").value = 4;
+      $("aw").value = 210;
+      $("b").value = 45;
+      $("sigma_h").value = 980;
+      $("sigma_h_allow").value = 1100;
+      $("sigma_f").value = 280;
+      $("sigma_f_allow").value = 320;
+
+      $("n_shaft").value = 496;
+      $("sigma_b").value = 85;
+      $("tau_t").value = 32;
+      $("sigma_allow").value = 210;
+      $("fr").value = 3100;
+      $("fa").value = 900;
+      $("x_fac").value = 1;
+      $("y_fac").value = 1.3;
+      $("c_dynamic").value = 40.5;
+      $("p_exp").value = 3;
+
+      calculate();
+    }
+
+    $("btnCalc").addEventListener("click", calculate);
+    $("btnSample").addEventListener("click", loadSample);
+    $("btnSave").addEventListener("click", saveToCloud);
+    $("btnReport").addEventListener("click", loadReportFromCloud);
+
+    $("api_base").addEventListener("change", persistApiConfig);
+    $("api_key").addEventListener("change", persistApiConfig);
+
+    function bootstrapUi() {
+      resolveApiBase()
+        .then((base) => {
+          $("api_base").value = base;
+          restoreApiKey();
+          loadSample();
+          persistApiConfig();
+        })
+        .catch((err) => {
+          console.warn("Bootstrap API config failed", err);
+          $("api_base").value = "http://127.0.0.1:8000";
+          restoreApiKey();
+          loadSample();
+        });
+    }
+
+    bootstrapUi();
+  </script>
+</body>
+</html>
