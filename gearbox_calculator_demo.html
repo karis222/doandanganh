@@ -1,0 +1,1388 @@
+﻿<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thiết kế hệ dẫn động cơ khí</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-main: #f4f7f5;
+      --bg-accent: #d8ebe1;
+      --bg-warm: #ffe4d2;
+      --surface: #ffffff;
+      --surface-soft: #f9fcfa;
+      --ink: #1d2320;
+      --muted: #56615a;
+      --line: #d9e2dc;
+      --brand: #0f6b4f;
+      --brand-2: #c7612e;
+      --ok: #1f7a3f;
+      --warn: #b24323;
+      --shadow: 0 14px 36px rgba(14, 30, 23, 0.14);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Be Vietnam Pro", "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(900px 420px at 0% 8%, var(--bg-accent) 0%, transparent 70%),
+        radial-gradient(800px 420px at 100% 95%, var(--bg-warm) 0%, transparent 68%),
+        linear-gradient(170deg, var(--bg-main), #edf3f0);
+      min-height: 100vh;
+      padding: 18px;
+    }
+
+    .app {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: grid;
+      gap: 16px;
+    }
+
+    .hero {
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      background: linear-gradient(115deg, #0f6b4f 0%, #1d7a5d 55%, #2d876b 100%);
+      color: #f5fffb;
+      box-shadow: var(--shadow);
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: clamp(1.25rem, 2vw, 1.8rem);
+      line-height: 1.3;
+    }
+
+    .hero p {
+      margin: 8px 0 0;
+      color: #d7f0e4;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .chip {
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      background: rgba(255, 255, 255, 0.12);
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .layout {
+      display: grid;
+      gap: 16px;
+      grid-template-columns: 1.15fr 0.85fr;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      padding: 16px;
+    }
+
+    .panel h2 {
+      margin: 0;
+      font-size: 1.08rem;
+      letter-spacing: 0.2px;
+    }
+
+    .sub {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 6px;
+      margin-bottom: 0;
+    }
+
+    .steps-nav {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .step-jump {
+      border: 1px solid #cae0d5;
+      background: #eef8f2;
+      color: #24533f;
+      font-weight: 700;
+      border-radius: 10px;
+      padding: 8px;
+      cursor: pointer;
+      transition: transform 120ms ease;
+      font-size: 0.82rem;
+    }
+
+    .step-jump:hover { transform: translateY(-1px); }
+
+    .sections {
+      display: grid;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .section {
+      border: 1px solid var(--line);
+      border-left: 6px solid var(--brand);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      background: var(--surface-soft);
+    }
+
+    .section h3 {
+      margin: 0;
+      color: var(--brand);
+      font-size: 1rem;
+    }
+
+    .info-lines {
+      margin-top: 8px;
+      display: grid;
+      gap: 6px;
+    }
+
+    .info-item {
+      border-radius: 10px;
+      padding: 8px;
+      background: #f3f7f5;
+      border: 1px dashed #c6d6cd;
+      color: #3a4a42;
+      font-size: 0.85rem;
+      line-height: 1.35;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .field { display: grid; gap: 6px; }
+
+    .field.supplemental-input {
+      display: none;
+    }
+
+    .supplemental-output {
+      display: none;
+    }
+
+    body.show-advanced .field.supplemental-input {
+      display: grid;
+    }
+
+    body.show-advanced .supplemental-output {
+      display: inline;
+    }
+
+    label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.28;
+      font-weight: 600;
+    }
+
+    input {
+      border: 1px solid #c4d1ca;
+      border-radius: 10px;
+      padding: 10px;
+      width: 100%;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.88rem;
+      background: #fff;
+      color: #1b2420;
+    }
+
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 10px;
+      padding: 9px 12px;
+      cursor: pointer;
+      font-weight: 700;
+      font-family: "Be Vietnam Pro", sans-serif;
+      transition: transform 120ms ease, filter 120ms ease;
+    }
+
+    button:hover { transform: translateY(-1px); filter: brightness(1.04); }
+
+    .btn-main { background: var(--brand); color: #fff; }
+    .btn-accent { background: #f1e8dc; color: #32271d; }
+    .btn-export { background: #fbe8df; color: #6e2a0f; }
+
+    .api-box {
+      margin-top: 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #ffffff;
+      padding: 10px;
+    }
+
+    .api-title {
+      margin: 0;
+      font-size: 0.9rem;
+      color: #2e473b;
+      font-weight: 700;
+    }
+
+    .helper {
+      margin-top: 8px;
+      min-height: 1em;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    .right-col {
+      display: grid;
+      gap: 16px;
+    }
+
+    .lookup-box {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px;
+      background: #fff;
+      margin-top: 10px;
+    }
+
+    .lookup-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .lookup-list {
+      margin-top: 8px;
+      max-height: 290px;
+      overflow: auto;
+      display: grid;
+      gap: 8px;
+      padding-right: 4px;
+    }
+
+    .lookup-item {
+      border: 1px solid #dbe4de;
+      border-radius: 10px;
+      padding: 8px;
+      background: #fbfdfc;
+    }
+
+    .lookup-item h4 {
+      margin: 0;
+      font-size: 0.88rem;
+      color: #214d3a;
+    }
+
+    .lookup-item p {
+      margin: 4px 0 0;
+      color: #58665f;
+      font-size: 0.82rem;
+      line-height: 1.35;
+    }
+
+    .tag {
+      display: inline-block;
+      margin-top: 6px;
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #e6f2eb;
+      color: #26523f;
+      border: 1px solid #c8ded1;
+      font-weight: 700;
+    }
+
+    .req-list {
+      margin: 10px 0 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 8px;
+    }
+
+    .req-item {
+      border: 1px solid #e1e8e3;
+      border-radius: 10px;
+      padding: 8px;
+      font-size: 0.86rem;
+      color: #334139;
+      background: #f9fcfa;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .status {
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      white-space: nowrap;
+      border: 1px solid #d8dfda;
+      color: #5b675f;
+      background: #eef3f0;
+      align-self: center;
+    }
+
+    .status.ok {
+      border-color: #b7d9c4;
+      color: var(--ok);
+      background: #eaf8f0;
+    }
+
+    .result-cards {
+      margin-top: 12px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .result {
+      border: 1px dashed #c3d2cb;
+      border-radius: 11px;
+      background: #fff;
+      padding: 10px;
+    }
+
+    .result h4 {
+      margin: 0 0 6px;
+      color: var(--brand-2);
+      font-size: 0.92rem;
+    }
+
+    .mono {
+      margin: 0;
+      font-family: "JetBrains Mono", monospace;
+      white-space: pre-wrap;
+      line-height: 1.42;
+      font-size: 0.82rem;
+      color: #27312c;
+    }
+
+    .summary-wrap {
+      margin-top: 10px;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      border: 1px solid #d8e0db;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    th,
+    td {
+      border-bottom: 1px solid #e8eeea;
+      padding: 8px;
+      text-align: left;
+    }
+
+    th {
+      background: #edf5f0;
+      color: #2a4f3f;
+      font-weight: 800;
+    }
+
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: 1fr; }
+      .grid { grid-template-columns: 1fr; }
+      .steps-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media print {
+      .hero,
+      .steps-nav,
+      .action-bar,
+      .api-box,
+      .lookup-box,
+      .req-list,
+      #api_status,
+      .section .grid {
+        display: none !important;
+      }
+      body { background: #fff; padding: 0; }
+      .panel { box-shadow: none; border: 1px solid #ccc; }
+      .layout { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="hero">
+      <h1>Hệ thống tính toán thiết kế hộp giảm tốc 2 cấp nón - trụ</h1>
+      <p>Thiết kế lại theo quy trình 4 bài toán, có tra cứu nhanh, lưu project và theo dõi mức độ đáp ứng user requirement.</p>
+      <div class="chip-row">
+        <span class="chip">Nhập thông số ban đầu</span>
+        <span class="chip">Tính tự động từng bước</span>
+        <span class="chip">Tra cứu đại lượng/công thức</span>
+        <span class="chip">Xuất báo cáo PDF/Word</span>
+        <span class="chip">Lưu cloud theo project</span>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="panel">
+        <h2>Workflow tính toán theo từng bước</h2>
+        <p class="sub">Bố cục theo đúng 4 bài toán: động cơ & tỷ số truyền, đai thang, bánh răng côn, bánh răng trụ. Mỗi bước có Input, Hằng số và Output.</p>
+
+        <div class="steps-nav">
+          <button class="step-jump" data-target="step-uc02">B1: Động cơ</button>
+          <button class="step-jump" data-target="step-uc03">B2: Đai thang</button>
+          <button class="step-jump" data-target="step-uc04">B3: Răng côn</button>
+          <button class="step-jump" data-target="step-uc05">B4: Răng trụ/trục</button>
+        </div>
+
+        <div class="sections">
+          <article class="section" id="step-uc02">
+            <h3>1) Bài toán chọn động cơ và phân phối tỷ số truyền</h3>
+            <div class="info-lines">
+              <div class="info-item"><strong>Input:</strong> P, n, L; hiệu suất khớp nối, bộ đai, BR trụ, BR côn, 1 cặp ổ lăn; chọn uđai và uhgt sơ bộ.</div>
+              <div class="info-item"><strong>Hằng số/Mặc định:</strong> danh mục tốc độ động cơ (2880/1440/960/720 rpm), dải công suất chuẩn để chọn Pdc.</div>
+              <div class="info-item"><strong>Output:</strong> η hệ thống, P cần thiết, vòng quay sơ bộ, động cơ chọn, u thực tế, P-n-T trên các trục.</div>
+            </div>
+            <div class="grid">
+              <div class="field"><label for="p_work">Công suất tải P (kW)</label><input id="p_work" type="number" step="0.001" value="5" /></div>
+              <div class="field"><label for="n_output">Vòng quay trục công tác n (rpm)</label><input id="n_output" type="number" step="0.1" value="65" /></div>
+              <div class="field"><label for="life_l">Thời gian phục vụ L (năm)</label><input id="life_l" type="number" step="1" value="9" /></div>
+              <div class="field"><label for="eta_kn">Hiệu suất khớp nối ηkn</label><input id="eta_kn" type="number" step="0.001" value="0.98" /></div>
+              <div class="field"><label for="eta_belt">Hiệu suất bộ đai ηđai</label><input id="eta_belt" type="number" step="0.001" value="0.94" /></div>
+              <div class="field"><label for="eta_spur">Hiệu suất bánh răng trụ ηbrt</label><input id="eta_spur" type="number" step="0.001" value="0.97" /></div>
+              <div class="field"><label for="eta_bevel">Hiệu suất bánh răng côn ηbrc</label><input id="eta_bevel" type="number" step="0.001" value="0.96" /></div>
+              <div class="field"><label for="eta_bearing">Hiệu suất 1 cặp ổ lăn ηổl</label><input id="eta_bearing" type="number" step="0.001" value="0.99" /></div>
+              <div class="field"><label for="k_bearing">Số cặp ổ lăn trong chuỗi truyền</label><input id="k_bearing" type="number" step="1" value="4" /></div>
+              <div class="field"><label for="u_dai_pre">Chọn tỷ số đai thang uđai</label><input id="u_dai_pre" type="number" step="0.01" value="2" /></div>
+              <div class="field"><label for="u_hgt_pre">Chọn tỷ số hộp giảm tốc uhgt</label><input id="u_hgt_pre" type="number" step="0.01" value="11.2" /></div>
+              <div class="field"><label for="u_total_pre">Tỷ số truyền chung sơ bộ u = uđai*uhgt</label><input id="u_total_pre" type="number" step="0.0001" value="22.4" readonly /></div>
+            </div>
+          </article>
+
+          <article class="section" id="step-uc03">
+            <h3>2) Bài toán thiết kế bộ truyền đai thang</h3>
+            <div class="info-lines">
+              <div class="info-item"><strong>Input gốc theo Excel:</strong> P1, n1, u đai, dmin, d1 tiêu chuẩn, d2 tiêu chuẩn, hệ số trượt, L tiêu chuẩn.</div>
+              <div class="info-item"><strong>Hằng số/Mặc định:</strong> các tham số kiểm tra chi tiết được giữ nội bộ và không hiển thị.</div>
+              <div class="info-item"><strong>Output:</strong> loại đai, d1-d2, a, L, số đai z, lực căng ban đầu F0, lực lên trục Fr.</div>
+            </div>
+            <div class="grid">
+              <div class="field"><label for="p1_in">Công suất trục dẫn P1 (kW)</label><input id="p1_in" type="number" step="0.01" value="5.5" /></div>
+              <div class="field"><label for="n1_in">Vòng quay trục dẫn n1 (rpm)</label><input id="n1_in" type="number" step="1" value="1450" /></div>
+              <div class="field"><label for="u_dai">Tỷ số truyền đai uđai</label><input id="u_dai" type="number" step="0.01" value="2.8" /></div>
+              <div class="field"><label for="d_min">Đường kính nhỏ nhất dmin (mm)</label><input id="d_min" type="number" step="1" value="125" /></div>
+              <div class="field"><label for="d1">Đường kính puly chủ động d1 (mm)</label><input id="d1" type="number" step="1" value="140" /></div>
+              <div class="field"><label for="d2">Đường kính puly bị động d2 (mm)</label><input id="d2" type="number" step="1" value="400" /></div>
+              <div class="field supplemental-input"><label for="a">Khoảng cách trục a (mm)</label><input id="a" type="number" step="1" value="700" /></div>
+              <div class="field"><label for="l_std">Chiều dài đai tiêu chuẩn L (mm)</label><input id="l_std" type="number" step="1" value="1800" /></div>
+              <div class="field"><label for="shift_epsilon">Hệ số trượt đai ε</label><input id="shift_epsilon" type="number" step="0.001" value="0.015" /></div>
+              <div class="field supplemental-input"><label for="alpha_min">Góc ôm tối thiểu αmin (deg)</label><input id="alpha_min" type="number" step="1" value="120" /></div>
+              <div class="field supplemental-input"><label for="c_r">Hệ số tải trọng tra bảng Cr</label><input id="c_r" type="number" step="0.01" value="1" /></div>
+              <div class="field supplemental-input"><label for="p_allow">Công suất cho phép mỗi đai P_allow/belt (kW)</label><input id="p_allow" type="number" step="0.01" value="1.7" /></div>
+              <div class="field supplemental-input"><label for="c_alpha">Hệ số góc ôm c_alpha</label><input id="c_alpha" type="number" step="0.01" value="0.95" /></div>
+              <div class="field supplemental-input"><label for="c_length">Hệ số chiều dài đai c_length</label><input id="c_length" type="number" step="0.01" value="0.98" /></div>
+              <div class="field supplemental-input"><label for="k_service">Hệ số tải trọng làm việc k_service</label><input id="k_service" type="number" step="0.01" value="1.2" /></div>
+            </div>
+          </article>
+
+          <article class="section" id="step-uc04">
+            <h3>3) Bài toán thiết kế bánh răng côn (cấp nhanh)</h3>
+            <div class="info-lines">
+              <div class="info-item"><strong>Input gốc theo Excel:</strong> P1, T1, n1, tỷ số truyền; vật liệu bánh nhỏ/lớn (HB, σb, σch), sH, sF.</div>
+              <div class="info-item"><strong>Hằng số/Mặc định:</strong> các tham số hình học/kiểm nghiệm chi tiết được giữ nội bộ.</div>
+              <div class="info-item"><strong>Output:</strong> Re, mte, Z1-Z2, δ1-δ2, de1-de2, b, lực ăn khớp Ft-Fr-Fa.</div>
+            </div>
+            <div class="grid">
+              <div class="field"><label for="p1_bevel">Công suất vào cấp côn P1 (W)</label><input id="p1_bevel" type="number" step="1" value="6211" /></div>
+              <div class="field"><label for="t1_in">Mômen xoắn trục dẫn T1 (N.mm)</label><input id="t1_in" type="number" step="0.01" value="81813.86" /></div>
+              <div class="field"><label for="n1_bevel">Vòng quay trục dẫn n1 (rpm)</label><input id="n1_bevel" type="number" step="1" value="496" /></div>
+              <div class="field"><label for="u_bevel">Tỷ số truyền cặp côn u</label><input id="u_bevel" type="number" step="0.01" value="3.59" /></div>
+              <div class="field supplemental-input"><label for="u_stage">Tỷ số truyền mỗi cấp u_stage</label><input id="u_stage" type="number" step="0.01" value="2.92" /></div>
+              <div class="field"><label for="l_h1">Thời gian phục vụ Lh (h)</label><input id="l_h1" type="number" step="100" value="12000" /></div>
+              <div class="field supplemental-input"><label for="sigma_b_mat">Giới hạn bền vật liệu σb (MPa)</label><input id="sigma_b_mat" type="number" step="1" value="650" /></div>
+              <div class="field supplemental-input"><label for="sigma_ch_mat">Giới hạn chảy vật liệu σch (MPa)</label><input id="sigma_ch_mat" type="number" step="1" value="380" /></div>
+              <div class="field supplemental-input"><label for="hb_mat">Độ cứng vật liệu HB</label><input id="hb_mat" type="number" step="1" value="240" /></div>
+              <div class="field"><label for="hb1_bevel">Độ cứng HB1 (bánh nhỏ)</label><input id="hb1_bevel" type="number" step="1" value="245" /></div>
+              <div class="field"><label for="hb2_bevel">Độ cứng HB2 (bánh lớn)</label><input id="hb2_bevel" type="number" step="1" value="220" /></div>
+              <div class="field"><label for="sigma_b1">Giới hạn bền σb1 (MPa)</label><input id="sigma_b1" type="number" step="1" value="850" /></div>
+              <div class="field"><label for="sigma_b2">Giới hạn bền σb2 (MPa)</label><input id="sigma_b2" type="number" step="1" value="750" /></div>
+              <div class="field"><label for="sigma_ch1">Giới hạn chảy σch1 (MPa)</label><input id="sigma_ch1" type="number" step="1" value="580" /></div>
+              <div class="field"><label for="sigma_ch2">Giới hạn chảy σch2 (MPa)</label><input id="sigma_ch2" type="number" step="1" value="450" /></div>
+              <div class="field"><label for="s_h">Hệ số an toàn tiếp xúc sH</label><input id="s_h" type="number" step="0.01" value="1.1" /></div>
+              <div class="field"><label for="s_f">Hệ số an toàn uốn sF</label><input id="s_f" type="number" step="0.01" value="1.75" /></div>
+              <div class="field supplemental-input"><label for="psi_bd">Hệ số chiều rộng vành răng ψbd</label><input id="psi_bd" type="number" step="0.01" value="0.32" /></div>
+              <div class="field supplemental-input"><label for="k_h">Hệ số tải trọng KH</label><input id="k_h" type="number" step="0.01" value="1.15" /></div>
+              <div class="field supplemental-input"><label for="k_f">Hệ số tải trọng KF</label><input id="k_f" type="number" step="0.01" value="1.2" /></div>
+              <div class="field supplemental-input"><label for="z_min">Số răng tối thiểu Zmin</label><input id="z_min" type="number" step="1" value="17" /></div>
+              <div class="field supplemental-input"><label for="alpha_deg">Góc áp lực α (deg)</label><input id="alpha_deg" type="number" step="1" value="20" /></div>
+              <div class="field supplemental-input"><label for="m">Mô đun bánh răng m (mm)</label><input id="m" type="number" step="0.1" value="4" /></div>
+              <div class="field supplemental-input"><label for="aw">Khoảng cách trục bánh răng a_w (mm)</label><input id="aw" type="number" step="1" value="210" /></div>
+              <div class="field supplemental-input"><label for="b">Chiều rộng vành răng b (mm)</label><input id="b" type="number" step="1" value="45" /></div>
+              <div class="field supplemental-input"><label for="sigma_h">Ứng suất tiếp xúc tính toán sigma_H (MPa)</label><input id="sigma_h" type="number" step="1" value="980" /></div>
+              <div class="field supplemental-input"><label for="sigma_h_allow">Ứng suất tiếp xúc cho phép sigma_H_allow (MPa)</label><input id="sigma_h_allow" type="number" step="1" value="1100" /></div>
+              <div class="field supplemental-input"><label for="sigma_f">Ứng suất uốn tính toán sigma_F (MPa)</label><input id="sigma_f" type="number" step="1" value="280" /></div>
+              <div class="field supplemental-input"><label for="sigma_f_allow">Ứng suất uốn cho phép sigma_F_allow (MPa)</label><input id="sigma_f_allow" type="number" step="1" value="320" /></div>
+            </div>
+          </article>
+
+          <article class="section" id="step-uc05">
+            <h3>4) Bài toán thiết kế bánh răng trụ răng thẳng + kiểm nghiệm trục/ổ</h3>
+            <div class="info-lines">
+              <div class="info-item"><strong>Input gốc theo Excel:</strong> P2, T2, n2, u tổng, u1, u2, Lh, HB1, HB2.</div>
+              <div class="info-item"><strong>Hằng số/Mặc định:</strong> các tham số kiểm nghiệm trục/ổ được giữ nội bộ.</div>
+              <div class="info-item"><strong>Output:</strong> aw, m, Z1-Z2, d1-d2, bw, lực ăn khớp Ft-Fr.</div>
+            </div>
+            <div class="grid">
+              <div class="field"><label for="p2_in">Công suất trục II P2 (kW)</label><input id="p2_in" type="number" step="0.0001" value="5.6467" /></div>
+              <div class="field"><label for="t2_in">Mômen xoắn trục dẫn T2 (N.mm)</label><input id="t2_in" type="number" step="0.01" value="251955.11556" /></div>
+              <div class="field"><label for="n2_in">Vòng quay trục dẫn n2 (rpm)</label><input id="n2_in" type="number" step="1" value="170" /></div>
+              <div class="field"><label for="u_total_in">Tỷ số truyền tổng u</label><input id="u_total_in" type="number" step="0.01" value="11.2" /></div>
+              <div class="field"><label for="u1_in">Tỷ số truyền u1</label><input id="u1_in" type="number" step="0.0001" value="3.1305" /></div>
+              <div class="field"><label for="u2_in">Tỷ số truyền u2</label><input id="u2_in" type="number" step="0.0001" value="3.5383" /></div>
+              <div class="field supplemental-input"><label for="u_tru">Tỷ số truyền u trụ</label><input id="u_tru" type="number" step="0.01" value="2.92" /></div>
+              <div class="field"><label for="l_h2">Thời gian phục vụ Lh (h)</label><input id="l_h2" type="number" step="100" value="12000" /></div>
+              <div class="field"><label for="hb1_spur">Độ cứng HB1</label><input id="hb1_spur" type="number" step="1" value="245" /></div>
+              <div class="field"><label for="hb2_spur">Độ cứng HB2</label><input id="hb2_spur" type="number" step="1" value="230" /></div>
+              <div class="field supplemental-input"><label for="psi_ba">Hệ số chiều rộng vành răng ψba</label><input id="psi_ba" type="number" step="0.01" value="0.3" /></div>
+              <div class="field supplemental-input"><label for="k_h2">Hệ số tải trọng KH</label><input id="k_h2" type="number" step="0.01" value="1.15" /></div>
+              <div class="field supplemental-input"><label for="k_f2">Hệ số tải trọng KF</label><input id="k_f2" type="number" step="0.01" value="1.2" /></div>
+              <div class="field supplemental-input"><label for="alpha2_deg">Góc áp lực α (deg)</label><input id="alpha2_deg" type="number" step="1" value="20" /></div>
+              <div class="field supplemental-input"><label for="n_shaft">Tốc độ trục n_shaft (rpm)</label><input id="n_shaft" type="number" step="0.1" value="496" /></div>
+              <div class="field supplemental-input"><label for="sigma_b">Ứng suất uốn trên trục sigma_b (MPa)</label><input id="sigma_b" type="number" step="1" value="85" /></div>
+              <div class="field supplemental-input"><label for="tau_t">Ứng suất tiếp trên trục tau_t (MPa)</label><input id="tau_t" type="number" step="1" value="32" /></div>
+              <div class="field supplemental-input"><label for="sigma_allow">Ứng suất tổng hợp cho phép sigma_allow (MPa)</label><input id="sigma_allow" type="number" step="1" value="210" /></div>
+              <div class="field supplemental-input"><label for="fr">Lực hướng kính F_r (N)</label><input id="fr" type="number" step="1" value="3100" /></div>
+              <div class="field supplemental-input"><label for="fa">Lực dọc trục F_a (N)</label><input id="fa" type="number" step="1" value="900" /></div>
+              <div class="field supplemental-input"><label for="x_fac">Hệ số tải hướng kính X</label><input id="x_fac" type="number" step="0.01" value="1" /></div>
+              <div class="field supplemental-input"><label for="y_fac">Hệ số tải dọc trục Y</label><input id="y_fac" type="number" step="0.01" value="1.3" /></div>
+              <div class="field supplemental-input"><label for="c_dynamic">Tải trọng động cơ bản C_dynamic (kN)</label><input id="c_dynamic" type="number" step="0.1" value="40.5" /></div>
+              <div class="field supplemental-input"><label for="p_exp">Số mũ tuổi thọ ổ lăn p</label><input id="p_exp" type="number" step="0.1" value="3" /></div>
+            </div>
+          </article>
+        </div>
+
+        <div class="action-bar">
+          <button class="btn-main" id="btnCalc">Tính toàn bộ bài toán</button>
+          <button class="btn-accent" id="btnSample">Nạp dữ liệu mẫu GBX-001</button>
+          <button class="btn-accent" id="btnAdvanced">Chế độ nâng cao: Tắt</button>
+          <button class="btn-accent" id="btnSave">Lưu project lên cloud</button>
+          <button class="btn-accent" id="btnReport">Đọc report từ cloud</button>
+          <button class="btn-export" id="btnExportPdf">Xuất PDF</button>
+          <button class="btn-export" id="btnExportDoc">Xuất Word</button>
+        </div>
+
+        <div class="api-box">
+          <p class="api-title">Cấu hình lưu dữ liệu dự án</p>
+          <div class="grid">
+            <div class="field"><label for="api_base">API base URL</label><input id="api_base" type="text" value="http://127.0.0.1:8000" /></div>
+            <div class="field"><label for="api_key">API write key</label><input id="api_key" type="password" placeholder="x-api-key" /></div>
+            <div class="field"><label for="project_code">Project code</label><input id="project_code" type="text" value="GBX-001" /></div>
+            <div class="field"><label for="version_no">Session version_no</label><input id="version_no" type="number" step="1" value="1" /></div>
+            <div class="field"><label for="created_by">created_by (optional)</label><input id="created_by" type="number" step="1" placeholder="null" /></div>
+          </div>
+        </div>
+        <p id="api_status" class="helper"></p>
+      </section>
+
+      <aside class="right-col">
+        <section class="panel">
+          <h2>Tra cứu nhanh đại lượng và công thức</h2>
+          <p class="sub">Tìm nhanh ký hiệu, ý nghĩa, đầu vào/đầu ra theo 4 bài toán để hỗ trợ người dùng không chuyên.</p>
+          <div class="lookup-box">
+            <div class="lookup-row">
+              <input id="lookup_query" type="text" placeholder="Gõ để tra cứu: vd P_work, u_stage, lực hướng kính, mô đun..." />
+            </div>
+            <div class="lookup-list" id="lookup_results"></div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2>Mức độ đáp ứng User Requirement</h2>
+          <p class="sub">Trạng thái được cập nhật theo thao tác trên giao diện.</p>
+          <ul class="req-list" id="req_list">
+            <li class="req-item"><span>Nhập thông số ban đầu</span><span class="status" data-req="input">Chưa</span></li>
+            <li class="req-item"><span>Tính tự động toàn bộ chuỗi bài toán</span><span class="status" data-req="calculated">Chưa</span></li>
+            <li class="req-item"><span>Có bảng kết quả + công thức thay số</span><span class="status" data-req="formula">Chưa</span></li>
+            <li class="req-item"><span>Tra cứu dữ liệu/công thức</span><span class="status" data-req="lookup">Chưa</span></li>
+            <li class="req-item"><span>Lưu project vào database</span><span class="status" data-req="saved">Chưa</span></li>
+            <li class="req-item"><span>Xuất báo cáo Word/PDF</span><span class="status" data-req="exported">Chưa</span></li>
+          </ul>
+        </section>
+
+        <section class="panel" id="report_area">
+          <h2>Kết quả tính toán</h2>
+          <p class="sub">Bảng tổng hợp và chi tiết từng bước để đối chiếu với báo cáo công thức.</p>
+          <div class="summary-wrap">
+            <table id="result_table">
+              <thead>
+                <tr><th>Chỉ tiêu</th><th>Giá trị</th></tr>
+              </thead>
+              <tbody>
+                <tr><td colspan="2">Chưa có dữ liệu, hãy bấm "Tính toàn bộ bài toán".</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="result-cards" id="results"></div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    let currentPayload = null;
+    let advancedMode = false;
+    const requirementState = {
+      input: true,
+      calculated: false,
+      formula: false,
+      lookup: true,
+      saved: false,
+      exported: false,
+    };
+
+    const lookupItems = [
+      { group: "UC02", key: "P, n, L", title: "Bộ đầu vào bài toán động cơ", desc: "Gồm công suất tải, vòng quay trục công tác và thời gian phục vụ.", unit: "kW/rpm/năm" },
+      { group: "UC02", key: "eta_total", title: "Hiệu suất hệ thống", desc: "η = ηkn*ηđai*ηbrt*ηbrc*ηổl theo chuỗi truyền động.", unit: "-" },
+      { group: "UC02", key: "P_required", title: "Công suất cần thiết", desc: "Pct = P/η để làm cơ sở chọn công suất động cơ.", unit: "kW" },
+      { group: "UC02", key: "n_pre, Pdc, ndc", title: "Vòng quay sơ bộ và chọn động cơ", desc: "n sơ bộ = n*u; động cơ chọn theo ndc gần n sơ bộ và Pdc >= Pct.", unit: "rpm/kW" },
+      { group: "UC02", key: "u_total_real, u_hgt, u_con, u_tru", title: "Phân phối tỷ số truyền thực tế", desc: "Từ ndc thực tế suy ra u chung, uhgt rồi phân phối u côn và u trụ.", unit: "-" },
+
+      { group: "UC03", key: "d1, d2", title: "Đường kính puly", desc: "Đường kính puly chủ động và bị động để xác định vận tốc đai và góc ôm.", unit: "mm" },
+      { group: "UC03", key: "a", title: "Khoảng cách trục", desc: "Dùng tính chiều dài đai và điều kiện lắp đặt.", unit: "mm" },
+      { group: "UC03", key: "z", title: "Số đai cần dùng", desc: "z = ceil(P_design / (P_allow * C_alpha * C_length)).", unit: "sợi" },
+      { group: "UC03", key: "F0", title: "Lực căng ban đầu đai", desc: "Lực căng ban đầu F0 dùng để kiểm tra điều kiện làm việc của bộ đai.", unit: "N" },
+      { group: "UC03", key: "F_r", title: "Lực tác dụng lên trục", desc: "Lực hướng kính do bộ đai và bánh răng truyền lên trục.", unit: "N" },
+
+      { group: "UC04", key: "u_stage", title: "Tỷ số truyền cấp bánh răng", desc: "Tỷ số truyền mỗi cấp trong hộp giảm tốc.", unit: "-" },
+      { group: "UC04", key: "m", title: "Mô đun bánh răng", desc: "Thông số hình học cơ bản để xác định số răng và kích thước bánh răng.", unit: "mm" },
+      { group: "UC04", key: "sigma_H", title: "Ứng suất tiếp xúc", desc: "So sánh với sigma_H_allow để kiểm nghiệm bền mặt răng.", unit: "MPa" },
+      { group: "UC04", key: "sigma_F", title: "Ứng suất uốn", desc: "So sánh với sigma_F_allow để kiểm nghiệm bền chân răng.", unit: "MPa" },
+      { group: "UC04", key: "Re, mte, delta1, delta2", title: "Thông số hình học bánh răng côn", desc: "Bao gồm chiều dài nón ngoài, mô đun vòng ngoài và góc nón chia.", unit: "mm/deg" },
+
+      { group: "UC05", key: "sigma_eq", title: "Ứng suất tương đương trên trục", desc: "sigma_eq = sqrt(sigma_b^2 + 3*tau_t^2).", unit: "MPa" },
+      { group: "UC05", key: "n_s", title: "Hệ số an toàn trục", desc: "n_s = sigma_allow / sigma_eq, thường mong muốn >= 1.5.", unit: "-" },
+      { group: "UC05", key: "P_eq", title: "Tải tương đương ổ lăn", desc: "P_eq = X*F_r + Y*F_a.", unit: "N" },
+      { group: "UC05", key: "L10h", title: "Tuổi thọ ổ lăn", desc: "L10h = (10^6/(60*n))*(C/P)^p.", unit: "h" },
+
+      { group: "TRA BẢNG", key: "Catalog động cơ", title: "Tra cứu catalog động cơ", desc: "Dùng để chọn cặp (Pdc, ndc) phù hợp với công suất yêu cầu.", unit: "-" },
+      { group: "TRA BẢNG", key: "Hệ số C_alpha, C_length", title: "Tra bảng hệ số đai", desc: "Hệ số góc ôm và chiều dài dùng khi tính số lượng đai.", unit: "-" },
+      { group: "TRA BẢNG", key: "Vật liệu bánh răng", title: "Tra cứu vật liệu", desc: "Dùng giới hạn bền, độ cứng HB và công nghệ nhiệt luyện.", unit: "-" },
+    ];
+
+    function refreshRequirementStatus() {
+      const map = {
+        input: requirementState.input,
+        calculated: requirementState.calculated,
+        formula: requirementState.formula,
+        lookup: requirementState.lookup,
+        saved: requirementState.saved,
+        exported: requirementState.exported,
+      };
+      Object.entries(map).forEach(([key, ok]) => {
+        const el = document.querySelector(`[data-req="${key}"]`);
+        if (!el) {
+          return;
+        }
+        el.textContent = ok ? "Đạt" : "Chưa";
+        el.classList.toggle("ok", ok);
+      });
+    }
+
+    function renderLookup(filterText = "") {
+      const q = filterText.trim().toLowerCase();
+      const host = $("lookup_results");
+      const rows = lookupItems.filter((item) => {
+        if (!q) {
+          return true;
+        }
+        const blob = `${item.group} ${item.key} ${item.title} ${item.desc} ${item.unit}`.toLowerCase();
+        return blob.includes(q);
+      });
+
+      if (!rows.length) {
+        host.innerHTML = "<div class=\"lookup-item\"><h4>Không có kết quả</h4><p>Thử từ khóa khác như: mô đun, vòng quay, ứng suất, tuổi thọ.</p></div>";
+        return;
+      }
+
+      host.innerHTML = rows.map((item) => `
+        <article class="lookup-item">
+          <h4>${item.title} <span class="tag">${item.group}</span></h4>
+          <p><strong>Ký hiệu:</strong> ${item.key} | <strong>Đơn vị:</strong> ${item.unit}</p>
+          <p>${item.desc}</p>
+        </article>
+      `).join("");
+    }
+
+    function setApiStatus(msg) {
+      $("api_status").textContent = msg;
+    }
+
+    function val(id) {
+      const n = Number($(id).value);
+      return Number.isFinite(n) ? n : 0;
+    }
+
+    function chooseNearestMotor(pRequired, nSoBo) {
+      const stdMotorPowers = [1.5, 2.2, 3, 4, 5.5, 7.5, 11, 15, 18.5, 22];
+      const stdMotorSpeeds = [2880, 1440, 960, 720];
+      const ndc = stdMotorSpeeds.reduce((best, cur) => (
+        Math.abs(cur - nSoBo) < Math.abs(best - nSoBo) ? cur : best
+      ), stdMotorSpeeds[0]);
+      const pdc = stdMotorPowers.find((x) => x >= pRequired) || stdMotorPowers[stdMotorPowers.length - 1];
+      return { pdc, ndc };
+    }
+
+    function fmt(n, digits = 4) {
+      return Number(n).toLocaleString("en-US", {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: digits,
+      });
+    }
+
+    function badge(ok) {
+      return ok ? '<span class="tag" style="background:#e8f7ee;border-color:#bbddc8;color:#20683e;">PASS</span>' : '<span class="tag" style="background:#faece7;border-color:#e7c1b5;color:#9a3320;">FAIL</span>';
+    }
+
+    function render(rows) {
+      const host = $("results");
+      host.innerHTML = rows.map((r) => `
+        <article class="result">
+          <h4>${r.title}${r.status === undefined ? "" : " " + badge(r.status)}</h4>
+          <p class="mono">${r.text}${r.advancedText ? `\n<span class="supplemental-output">${r.advancedText}</span>` : ""}</p>
+        </article>
+      `).join("");
+    }
+
+    function setAdvancedMode(on) {
+      advancedMode = on;
+      document.body.classList.toggle("show-advanced", advancedMode);
+      $("btnAdvanced").textContent = `Chế độ nâng cao: ${advancedMode ? "Bật" : "Tắt"}`;
+      if (currentPayload) {
+        render(buildResultRows(currentPayload.inputs, currentPayload.outputs));
+      }
+    }
+
+    function renderSummaryTable(calcResult) {
+      const tbody = $("result_table").querySelector("tbody");
+      const dataRows = [
+        ["Hiệu suất hệ thống", fmt(calcResult.outputs.uc02.etaTotal, 4)],
+        ["Công suất cần thiết (kW)", fmt(calcResult.outputs.uc02.pRequired, 4)],
+        ["Vòng quay sơ bộ (rpm)", fmt(calcResult.outputs.uc02.nSoBo, 4)],
+        ["Chọn động cơ ndc - Pdc", `${fmt(calcResult.outputs.uc02.ndc, 0)} rpm - ${fmt(calcResult.outputs.uc02.pdc, 1)} kW`],
+        ["Tỷ số truyền chung thực sự", fmt(calcResult.outputs.uc02.uTotalReal, 4)],
+        ["Tỷ số truyền HGT thực sự", fmt(calcResult.outputs.uc02.uHgtReal, 4)],
+        ["Tỷ số truyền bánh răng côn", fmt(calcResult.outputs.uc02.uCon, 4)],
+        ["Tỷ số truyền bánh răng trụ", fmt(calcResult.outputs.uc02.uTruCalc, 4)],
+        ["Công suất trục III (kW)", fmt(calcResult.outputs.uc02.pTruc3, 4)],
+        ["Công suất trục II (kW)", fmt(calcResult.outputs.uc02.pTruc2, 4)],
+        ["Công suất trục I (kW)", fmt(calcResult.outputs.uc02.pTruc1, 4)],
+        ["Công suất trục động cơ (kW)", fmt(calcResult.outputs.uc02.pMotor, 4)],
+        ["Vòng quay trục I (rpm)", fmt(calcResult.outputs.uc02.nTruc1, 4)],
+        ["Vòng quay trục II (rpm)", fmt(calcResult.outputs.uc02.nTruc2, 4)],
+        ["Vòng quay trục III (rpm)", fmt(calcResult.outputs.uc02.nTruc3, 4)],
+        ["Moment xoắn trục I (N.mm)", fmt(calcResult.outputs.uc02.tTruc1, 4)],
+        ["Moment xoắn trục II (N.mm)", fmt(calcResult.outputs.uc02.tTruc2, 4)],
+        ["Moment xoắn trục III (N.mm)", fmt(calcResult.outputs.uc02.tTruc3, 4)],
+        ["Moment xoắn động cơ (N.mm)", fmt(calcResult.outputs.uc02.tMotor, 4)],
+        ["Moment xoắn tải (N.mm)", fmt(calcResult.outputs.uc02.tTai, 4)],
+      ];
+
+      tbody.innerHTML = dataRows.map((row) => `<tr><td>${row[0]}</td><td>${row[1]}</td></tr>`).join("");
+    }
+
+    function getQueryParam(name) {
+      return new URLSearchParams(globalThis.location.search).get(name);
+    }
+
+    async function getApiBaseFromConfigFile() {
+      try {
+        const res = await fetch("api_config.json", { cache: "no-store" });
+        if (!res.ok) {
+          return "";
+        }
+        const cfg = await res.json();
+        return String(cfg.apiBase || "").trim();
+      } catch (err) {
+        console.warn("Cannot read api_config.json", err);
+        return "";
+      }
+    }
+
+    async function resolveApiBase() {
+      const fromQuery = (getQueryParam("api_base") || "").trim();
+      if (fromQuery) {
+        return fromQuery;
+      }
+
+      const fromStorage = (localStorage.getItem("gearbox_api_base") || "").trim();
+      if (fromStorage) {
+        return fromStorage;
+      }
+
+      const fromFile = await getApiBaseFromConfigFile();
+      if (fromFile) {
+        return fromFile;
+      }
+
+      if (globalThis.location.hostname === "localhost" || globalThis.location.hostname === "127.0.0.1") {
+        return "http://127.0.0.1:8000";
+      }
+
+      return "https://gearbox-api.onrender.com";
+    }
+
+    function restoreApiKey() {
+      const key = localStorage.getItem("gearbox_api_key") || "";
+      $("api_key").value = key;
+    }
+
+    function persistApiConfig() {
+      localStorage.setItem("gearbox_api_base", $("api_base").value.trim());
+      localStorage.setItem("gearbox_api_key", $("api_key").value.trim());
+    }
+
+    function buildRunsPayload(calcResult) {
+      return [
+        {
+          module: "motor_selection",
+          input_payload: calcResult.inputs.uc02,
+          result_payload: calcResult.outputs.uc02,
+        },
+        {
+          module: "belt_design",
+          input_payload: calcResult.inputs.uc03,
+          result_payload: calcResult.outputs.uc03,
+        },
+        {
+          module: "gear_strength",
+          input_payload: calcResult.inputs.uc04,
+          result_payload: calcResult.outputs.uc04,
+        },
+        {
+          module: "shaft_design",
+          input_payload: calcResult.inputs.uc05,
+          result_payload: calcResult.outputs.uc05,
+        },
+      ];
+    }
+
+    async function saveToCloud() {
+      try {
+        const calcResult = currentPayload || calculate();
+        const apiBase = $("api_base").value.trim().replace(/\/$/, "");
+        if (!apiBase) {
+          setApiStatus("Hãy nhập API base URL.");
+          return;
+        }
+
+        const apiKey = $("api_key").value.trim();
+        if (!apiKey) {
+          setApiStatus("Hãy nhập API write key (x-api-key).");
+          return;
+        }
+
+        const createdByRaw = $("created_by").value.trim();
+        const body = {
+          project_code: $("project_code").value.trim(),
+          version_no: Number($("version_no").value || 1),
+          created_by: createdByRaw ? Number(createdByRaw) : null,
+          runs: buildRunsPayload(calcResult),
+        };
+
+        setApiStatus("Đang lưu project lên cloud...");
+        const res = await fetch(`${apiBase}/api/calculation-runs`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-api-key": apiKey,
+          },
+          body: JSON.stringify(body),
+        });
+
+        if (!res.ok) {
+          const txt = await res.text();
+          throw new Error(`HTTP ${res.status}: ${txt}`);
+        }
+
+        const data = await res.json();
+        requirementState.saved = true;
+        refreshRequirementStatus();
+        setApiStatus(`Đã lưu ${data.inserted_runs} run(s) vào session_id=${data.session_id}.`);
+      } catch (err) {
+        setApiStatus(`Lưu thất bại: ${err.message}`);
+      }
+    }
+
+    async function loadReportFromCloud() {
+      try {
+        const apiBase = $("api_base").value.trim().replace(/\/$/, "");
+        if (!apiBase) {
+          setApiStatus("Hãy nhập API base URL.");
+          return;
+        }
+
+        const qs = new URLSearchParams({
+          project_code: $("project_code").value.trim(),
+          version_no: String(Number($("version_no").value || 1)),
+        });
+
+        setApiStatus("Đang đọc report từ cloud...");
+        const res = await fetch(`${apiBase}/api/report?${qs.toString()}`);
+        if (!res.ok) {
+          const txt = await res.text();
+          throw new Error(`HTTP ${res.status}: ${txt}`);
+        }
+
+        const data = await res.json();
+        const list = data.items || [];
+        const summary = [
+          {
+            title: "Cloud report preview",
+            text: [
+              `Tổng công thức: ${list.length}`,
+              `Project: ${$("project_code").value.trim()} | Version: ${Number($("version_no").value || 1)}`,
+              "3 dòng đầu:",
+              ...list.slice(0, 3).map((x) => `- [${x.module}] ${x.formula_code} | latest_run_no=${x.latest_run_no ?? "null"}`),
+            ].join("\n"),
+          },
+        ];
+        render(summary);
+        requirementState.formula = true;
+        requirementState.calculated = true;
+        refreshRequirementStatus();
+        setApiStatus("Đã tải report cloud thành công.");
+      } catch (err) {
+        setApiStatus(`Load report thất bại: ${err.message}`);
+      }
+    }
+
+    function readCalculationInputs() {
+      return {
+        uc02: {
+          pWork: val("p_work"), nOutput: val("n_output"), lifeL: val("life_l"),
+          etaKn: val("eta_kn"), etaBelt: val("eta_belt"), etaBevel: val("eta_bevel"), etaSpur: val("eta_spur"),
+          etaBearing: val("eta_bearing"), kBearing: val("k_bearing"), uDaiPre: val("u_dai_pre"), uHgtPre: val("u_hgt_pre"),
+        },
+        uc03: {
+          p1In: val("p1_in"), n1In: val("n1_in"), uDai: val("u_dai"), d1: val("d1"), d2: val("d2"), a: val("a"),
+          dMin: val("d_min"), lStd: val("l_std"), shiftEpsilon: val("shift_epsilon"), alphaMin: val("alpha_min"), cR: val("c_r"), pAllow: val("p_allow"),
+          cAlpha: val("c_alpha"), cLength: val("c_length"), kService: val("k_service"),
+        },
+        uc04: {
+          p1: val("p1_bevel"), t1In: val("t1_in"), n1Bevel: val("n1_bevel"), uBevel: val("u_bevel"), uStage: val("u_stage"), lH1: val("l_h1"),
+          sigmaBMat: val("sigma_b_mat"), sigmaChMat: val("sigma_ch_mat"), hbMat: val("hb_mat"), hb1: val("hb1_bevel"), hb2: val("hb2_bevel"),
+          sigmaB1: val("sigma_b1"), sigmaB2: val("sigma_b2"), sigmaCh1: val("sigma_ch1"), sigmaCh2: val("sigma_ch2"), sH: val("s_h"), sF: val("s_f"), psiBd: val("psi_bd"),
+          kH: val("k_h"), kF: val("k_f"), zMin: val("z_min"), alphaDeg: val("alpha_deg"), m: val("m"), aw: val("aw"),
+          b: val("b"), sigmaH: val("sigma_h"), sigmaHAllow: val("sigma_h_allow"), sigmaF: val("sigma_f"), sigmaFAllow: val("sigma_f_allow"),
+        },
+        uc05: {
+          p2: val("p2_in"), t2In: val("t2_in"), n2In: val("n2_in"), uTotal: val("u_total_in"), u1: val("u1_in"), u2: val("u2_in"),
+          uTru: val("u_tru"), lH2: val("l_h2"), hb1: val("hb1_spur"), hb2: val("hb2_spur"), psiBa: val("psi_ba"),
+          kH2: val("k_h2"), kF2: val("k_f2"), alpha2Deg: val("alpha2_deg"), nShaft: val("n_shaft"), sigmaB: val("sigma_b"),
+          tauT: val("tau_t"), sigmaAllow: val("sigma_allow"), fr: val("fr"), fa: val("fa"), xFac: val("x_fac"),
+          yFac: val("y_fac"), cDynamic: val("c_dynamic"), pExp: val("p_exp"),
+        },
+      };
+    }
+
+    function computeUc02(uc02, uc03, uc04) {
+      const etaTotal = uc02.etaKn * uc02.etaBelt * uc02.etaBevel * uc02.etaSpur * Math.pow(uc02.etaBearing, uc02.kBearing);
+      const pRequired = etaTotal > 0 ? uc02.pWork / etaTotal : 0;
+      const uTotalPre = uc02.uDaiPre * uc02.uHgtPre;
+      const nSoBo = uc02.nOutput * uTotalPre;
+      const motor = chooseNearestMotor(pRequired, nSoBo);
+      const uTotalReal = uc02.nOutput > 0 ? motor.ndc / uc02.nOutput : 0;
+      const uHgtReal = uc02.uDaiPre > 0 ? uTotalReal / uc02.uDaiPre : 0;
+      const uCon = Math.sqrt(Math.max(uHgtReal, 0)) * 0.9408;
+      const uTruCalc = uCon > 0 ? uHgtReal / uCon : 0;
+
+      const pMotor = pRequired;
+      const pTruc1 = pMotor * uc02.etaKn * uc02.etaBearing * uc02.etaBelt;
+      const pTruc2 = pTruc1 * uc02.etaBearing * uc02.etaBevel;
+      const pTruc3 = pTruc2 * uc02.etaBearing * uc02.etaSpur;
+
+      const nTruc1 = uc02.uDaiPre > 0 ? motor.ndc / uc02.uDaiPre : 0;
+      const nTruc2 = uCon > 0 ? nTruc1 / uCon : 0;
+      const nTruc3 = uTruCalc > 0 ? nTruc2 / uTruCalc : uc02.nOutput;
+
+      const tTruc1 = nTruc1 > 0 ? (9.55e6 * pTruc1) / nTruc1 : 0;
+      const tTruc2 = nTruc2 > 0 ? (9.55e6 * pTruc2) / nTruc2 : 0;
+      const tTruc3 = nTruc3 > 0 ? (9.55e6 * pTruc3) / nTruc3 : 0;
+      const tMotor = motor.ndc > 0 ? (9.55e6 * motor.pdc) / motor.ndc : 0;
+      const tTai = uc02.nOutput > 0 ? (9.55e6 * uc02.pWork) / uc02.nOutput : 0;
+
+      return {
+        etaTotal,
+        pRequired,
+        nSoBo,
+        pdc: motor.pdc,
+        ndc: motor.ndc,
+        uTotalPre,
+        uTotalReal,
+        uHgtReal,
+        uCon,
+        uTruCalc,
+        pMotor,
+        pTruc1,
+        pTruc2,
+        pTruc3,
+        nTruc1,
+        nTruc2,
+        nTruc3,
+        tTruc1,
+        tTruc2,
+        tTruc3,
+        tMotor,
+        tTai,
+      };
+    }
+
+    function computeUc03(uc03) {
+      const d1Pre = uc03.dMin * 1.2;
+      const d2Pre = uc03.d1 * (1 - uc03.shiftEpsilon) * uc03.uDai;
+      const uNew = uc03.d1 > 0 && (1 - uc03.shiftEpsilon) > 0 ? uc03.d2 / (uc03.d1 * (1 - uc03.shiftEpsilon)) : 0;
+      const uErrorPct = uc03.uDai > 0 ? ((uNew - uc03.uDai) / uc03.uDai) * 100 : 0;
+      const vBelt = Math.PI * uc03.d1 * uc03.n1In / 60000;
+      const aPre = uc03.uDai === 2 ? 1.2 * uc03.d2 : uc03.a;
+      const lPre = aPre > 0 ? (2 * aPre + Math.PI * (uc03.d1 + uc03.d2) / 2 + ((uc03.d2 - uc03.d1) ** 2) / (4 * aPre)) : 0;
+      const lStd = uc03.lStd > 0 ? uc03.lStd : lPre;
+      const alpha1 = uc03.a > 0 ? 180 - (57.3 * (uc03.d2 - uc03.d1)) / uc03.a : 0;
+      const term = (lStd - Math.PI * (uc03.d1 + uc03.d2) / 2) ** 2 - 8 * ((uc03.d2 - uc03.d1) / 2) ** 2;
+      const aRecalc = term >= 0 ? ((lStd - Math.PI * (uc03.d1 + uc03.d2) / 2) + Math.sqrt(term)) / 4 : uc03.a;
+      const pDesign = uc03.p1In * uc03.kService;
+      const zBeltRaw = uc03.pAllow * uc03.cAlpha * uc03.cLength > 0 ? pDesign / (uc03.pAllow * uc03.cAlpha * uc03.cLength) : 0;
+      const zBelt = Math.ceil(zBeltRaw);
+      const f0 = zBelt > 0 && vBelt > 0 ? (500 * pDesign) / (zBelt * vBelt) : 0;
+      return { vBelt, alpha1, lBelt: lStd, pDesign, zBeltRaw, zBelt, f0, d1Pre, d2Pre, uNew, uErrorPct, aPre, lPre, lStd, aRecalc };
+    }
+
+    function computeUc04(uc04) {
+      const ratio = uc04.uBevel > 0 ? uc04.uBevel : uc04.uStage;
+      const z1 = uc04.m * (ratio + 1) > 0 ? (2 * uc04.aw) / (uc04.m * (ratio + 1)) : 0;
+      const z2 = ratio * z1;
+      const de1 = uc04.m * z1;
+      const de2 = uc04.m * z2;
+      const re = Math.max(de1, de2) / 2;
+      const delta1 = z1 > 0 ? Math.atan(z2 / z1) * 180 / Math.PI : 0;
+      const delta2 = 90 - delta1;
+      const ftGear = de1 > 0 ? (2000 * uc04.t1In) / de1 : 0;
+      const frGear = ftGear * 0.36;
+      const faGear = ftGear * 0.24;
+      const contactPass = uc04.sigmaH <= uc04.sigmaHAllow;
+      const bendingPass = uc04.sigmaF <= uc04.sigmaFAllow;
+      return { re, z1, z2, de1, de2, delta1, delta2, ftGear, frGear, faGear, contactPass, bendingPass };
+    }
+
+    function computeUc05(uc04, uc05, pRequired, z1, z2) {
+      let tNm = 0;
+      if (uc05.t2In > 0) {
+        tNm = uc05.t2In / 1000;
+      } else if (uc05.nShaft > 0) {
+        tNm = (9550 * pRequired) / uc05.nShaft;
+      }
+      const sigmaEq = Math.sqrt(uc05.sigmaB ** 2 + 3 * uc05.tauT ** 2);
+      const nSafety = sigmaEq > 0 ? uc05.sigmaAllow / sigmaEq : 0;
+      const pEqN = uc05.xFac * uc05.fr + uc05.yFac * uc05.fa;
+      const pEqkN = pEqN / 1000;
+      const l10h = uc05.nShaft > 0 && pEqkN > 0 ? (1e6 / (60 * uc05.nShaft)) * Math.pow(uc05.cDynamic / pEqkN, uc05.pExp) : 0;
+      const d1Spur = uc04.m * z1;
+      const d2Spur = uc04.m * z2;
+      const bw = uc05.psiBa * uc04.aw;
+      const ftSpur = d1Spur > 0 ? (2 * uc05.t2In) / d1Spur : 0;
+      const frSpur = ftSpur * Math.tan((uc05.alpha2Deg || 20) * Math.PI / 180);
+      return { tNm, sigmaEq, nSafety, d1Spur, d2Spur, bw, ftSpur, frSpur, pEqN, pEqkN, l10h };
+    }
+
+    function computeCalculationData(inputs) {
+      const { uc02, uc03, uc04, uc05 } = inputs;
+      const out02 = computeUc02(uc02, uc03, uc04);
+      const out03 = computeUc03(uc03);
+      const out04 = computeUc04(uc04);
+      const out05 = computeUc05(uc04, uc05, out02.pRequired, out04.z1, out04.z2);
+      return { uc02: out02, uc03: out03, uc04: out04, uc05: out05 };
+    }
+
+    function buildResultRows(inputs, outputs) {
+      return [
+        {
+          title: "UC02 - Hiệu suất, công suất, tỷ số truyền",
+          text: [
+            `eta_total = eta_kn*eta_belt*eta_bevel*eta_spur*eta_bearing^k = ${fmt(outputs.uc02.etaTotal, 5)}`,
+            `P_required = P_work/eta_total = ${fmt(outputs.uc02.pRequired)} kW`,
+            `n_so_bo = n_output*u_so_bo = ${fmt(outputs.uc02.nSoBo)} rpm`,
+            `Động cơ chọn: ndc=${fmt(outputs.uc02.ndc, 0)} rpm, Pdc=${fmt(outputs.uc02.pdc, 1)} kW`,
+            `u_chung_thuc = ${fmt(outputs.uc02.uTotalReal)} | uhgt_thuc = ${fmt(outputs.uc02.uHgtReal)} | ucon = ${fmt(outputs.uc02.uCon)} | utru = ${fmt(outputs.uc02.uTruCalc)}`,
+            `P trục I/II/III = ${fmt(outputs.uc02.pTruc1)} / ${fmt(outputs.uc02.pTruc2)} / ${fmt(outputs.uc02.pTruc3)} kW`,
+            `n trục I/II/III = ${fmt(outputs.uc02.nTruc1)} / ${fmt(outputs.uc02.nTruc2)} / ${fmt(outputs.uc02.nTruc3)} rpm`,
+            `T trục I/II/III = ${fmt(outputs.uc02.tTruc1)} / ${fmt(outputs.uc02.tTruc2)} / ${fmt(outputs.uc02.tTruc3)} N.mm`,
+          ].join("\n"),
+        },
+        {
+          title: "UC03 - Bộ truyền đai thang",
+          text: [
+            `v_belt = pi*d1*n1/60000 = ${fmt(outputs.uc03.vBelt)} m/s`,
+            `alpha1 = 180 - 57.3*(d2-d1)/a = ${fmt(outputs.uc03.alpha1)} deg`,
+            `d1_sơ_bộ=${fmt(outputs.uc03.d1Pre)} mm, d2_sơ_bộ=${fmt(outputs.uc03.d2Pre)} mm, u_mới=${fmt(outputs.uc03.uNew)}`,
+            `Sai lệch tỷ số truyền = ${fmt(outputs.uc03.uErrorPct, 2)} %`,
+            `L_sơ_bộ=${fmt(outputs.uc03.lPre)} mm | L_chọn=${fmt(outputs.uc03.lStd)} mm | a_tính_lại=${fmt(outputs.uc03.aRecalc)} mm`,
+          ].join("\n"),
+          advancedText: [
+            `P_design = P1*k_service = ${fmt(outputs.uc03.pDesign)} kW`,
+            `z_raw = ${fmt(outputs.uc03.zBeltRaw)} => chọn z = ${outputs.uc03.zBelt}`,
+            `F0 (xấp xỉ) = ${fmt(outputs.uc03.f0)} N | Fr nhập = ${fmt(inputs.uc05.fr)} N`,
+          ].join("\n"),
+        },
+        {
+          title: "UC04 - Hình học và kiểm nghiệm bền răng",
+          text: [
+            `sigma_H (${fmt(inputs.uc04.sigmaH)}) <= sigma_H_allow (${fmt(inputs.uc04.sigmaHAllow)})`,
+            `sigma_F (${fmt(inputs.uc04.sigmaF)}) <= sigma_F_allow (${fmt(inputs.uc04.sigmaFAllow)})`,
+          ].join("\n"),
+          advancedText: [
+            `z1 = 2*aw/(m*(u+1)) = ${fmt(outputs.uc04.z1)}`,
+            `z2 = u*z1 = ${fmt(outputs.uc04.z2)}`,
+            `de1=${fmt(outputs.uc04.de1)} mm, de2=${fmt(outputs.uc04.de2)} mm, Re=${fmt(outputs.uc04.re)} mm`,
+            `delta1=${fmt(outputs.uc04.delta1, 2)} deg, delta2=${fmt(outputs.uc04.delta2, 2)} deg`,
+            `Ft=${fmt(outputs.uc04.ftGear)} N, Fr=${fmt(outputs.uc04.frGear)} N, Fa=${fmt(outputs.uc04.faGear)} N`,
+          ].join("\n"),
+          status: outputs.uc04.contactPass && outputs.uc04.bendingPass,
+        },
+        {
+          title: "UC05 - Trục và ổ lăn",
+          text: [
+            `T = 9550*P_required/n_shaft = ${fmt(outputs.uc05.tNm)} N.m`,
+            `sigma_eq = sqrt(sigma_b^2 + 3*tau_t^2) = ${fmt(outputs.uc05.sigmaEq)} MPa`,
+            `n_s = sigma_allow/sigma_eq = ${fmt(outputs.uc05.nSafety)}`,
+            `P_eq = X*F_r + Y*F_a = ${fmt(outputs.uc05.pEqN)} N (${fmt(outputs.uc05.pEqkN)} kN)`,
+            `L10h = (10^6/(60*n))*(C/P)^p = ${fmt(outputs.uc05.l10h, 1)} h`,
+          ].join("\n"),
+          advancedText: [
+            `d1=${fmt(outputs.uc05.d1Spur)} mm, d2=${fmt(outputs.uc05.d2Spur)} mm, bw=${fmt(outputs.uc05.bw)} mm`,
+            `Ft=${fmt(outputs.uc05.ftSpur)} N, Fr=${fmt(outputs.uc05.frSpur)} N`,
+          ].join("\n"),
+          status: outputs.uc05.nSafety >= 1.5,
+        },
+      ];
+    }
+
+    function calculate() {
+      const inputs = readCalculationInputs();
+      const outputs = computeCalculationData(inputs);
+      const rows = buildResultRows(inputs, outputs);
+      render(rows);
+      currentPayload = { inputs, outputs };
+      renderSummaryTable(currentPayload);
+      requirementState.calculated = true;
+      requirementState.formula = true;
+      refreshRequirementStatus();
+      return currentPayload;
+    }
+
+    function syncUc02Ratios() {
+      const uTotalPre = val("u_dai_pre") * val("u_hgt_pre");
+      $("u_total_pre").value = Number.isFinite(uTotalPre) ? uTotalPre.toFixed(4) : "0";
+    }
+
+    function loadSample() {
+      $("p_work").value = 5;
+      $("n_output").value = 65;
+      $("life_l").value = 9;
+      $("eta_kn").value = 0.98;
+      $("eta_belt").value = 0.94;
+      $("eta_bevel").value = 0.96;
+      $("eta_spur").value = 0.97;
+      $("eta_bearing").value = 0.99;
+      $("k_bearing").value = 4;
+      $("u_dai_pre").value = 2;
+      $("u_hgt_pre").value = 11.2;
+      syncUc02Ratios();
+
+      $("p1_in").value = 6.211;
+      $("n1_in").value = 725;
+      $("u_dai").value = 2;
+      $("d_min").value = 125;
+      $("d1").value = 180;
+      $("d2").value = 355;
+      $("a").value = 426;
+      $("l_std").value = 1800;
+      $("shift_epsilon").value = 0.02;
+      $("alpha_min").value = 120;
+      $("c_r").value = 1;
+      $("p_allow").value = 1.7;
+      $("c_alpha").value = 0.95;
+      $("c_length").value = 0.98;
+      $("k_service").value = 1.2;
+
+      $("p1_bevel").value = 6211;
+      $("t1_in").value = 81813.86;
+      $("n1_bevel").value = 725;
+      $("u_bevel").value = 3.59;
+      $("u_stage").value = 3.59;
+      $("l_h1").value = 43200;
+      $("sigma_b_mat").value = 650;
+      $("sigma_ch_mat").value = 380;
+      $("hb_mat").value = 240;
+      $("hb1_bevel").value = 245;
+      $("hb2_bevel").value = 220;
+      $("sigma_b1").value = 850;
+      $("sigma_b2").value = 750;
+      $("sigma_ch1").value = 580;
+      $("sigma_ch2").value = 450;
+      $("s_h").value = 1.1;
+      $("s_f").value = 1.75;
+      $("psi_bd").value = 0.32;
+      $("k_h").value = 1.15;
+      $("k_f").value = 1.2;
+      $("z_min").value = 17;
+      $("alpha_deg").value = 20;
+      $("m").value = 4;
+      $("aw").value = 210;
+      $("b").value = 45;
+      $("sigma_h").value = 980;
+      $("sigma_h_allow").value = 1100;
+      $("sigma_f").value = 280;
+      $("sigma_f_allow").value = 320;
+
+      $("p2_in").value = 5.6467;
+      $("t2_in").value = 251955.11556;
+      $("n2_in").value = 229.9919;
+      $("u_total_in").value = 11.2;
+      $("u1_in").value = 3.1305;
+      $("u2_in").value = 3.5383;
+      $("u_tru").value = 3.5383;
+      $("l_h2").value = 4800;
+      $("hb1_spur").value = 245;
+      $("hb2_spur").value = 230;
+      $("psi_ba").value = 0.3;
+      $("k_h2").value = 1.15;
+      $("k_f2").value = 1.2;
+      $("alpha2_deg").value = 20;
+      $("n_shaft").value = 496;
+      $("sigma_b").value = 85;
+      $("tau_t").value = 32;
+      $("sigma_allow").value = 210;
+      $("fr").value = 3100;
+      $("fa").value = 900;
+      $("x_fac").value = 1;
+      $("y_fac").value = 1.3;
+      $("c_dynamic").value = 40.5;
+      $("p_exp").value = 3;
+
+      calculate();
+    }
+
+    function buildReportHtml() {
+      const summary = $("result_table").outerHTML;
+      const details = $("results").innerHTML;
+      return `
+        <html>
+          <head><meta charset="utf-8"><title>Bao cao tinh toan hop giam toc</title></head>
+          <body>
+            <h1>Báo cáo tính toán hộp giảm tốc</h1>
+            <p>Project: ${$("project_code").value.trim()} | Version: ${Number($("version_no").value || 1)}</p>
+            ${summary}
+            <hr />
+            ${details}
+          </body>
+        </html>
+      `;
+    }
+
+    function exportDoc() {
+      const html = buildReportHtml();
+      const blob = new Blob([html], { type: "application/msword" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `bao_cao_${$("project_code").value.trim() || "gearbox"}.doc`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      requirementState.exported = true;
+      refreshRequirementStatus();
+      setApiStatus("Đã xuất file Word (.doc).");
+    }
+
+    function exportPdf() {
+      globalThis.print();
+      requirementState.exported = true;
+      refreshRequirementStatus();
+      setApiStatus("Đã gửi lệnh in/xuất PDF.");
+    }
+
+    function wireEvents() {
+      $("btnCalc").addEventListener("click", calculate);
+      $("btnSample").addEventListener("click", loadSample);
+      $("btnAdvanced").addEventListener("click", () => setAdvancedMode(!advancedMode));
+      $("btnSave").addEventListener("click", saveToCloud);
+      $("btnReport").addEventListener("click", loadReportFromCloud);
+      $("btnExportDoc").addEventListener("click", exportDoc);
+      $("btnExportPdf").addEventListener("click", exportPdf);
+
+      $("api_base").addEventListener("change", persistApiConfig);
+      $("api_key").addEventListener("change", persistApiConfig);
+      $("lookup_query").addEventListener("input", (e) => renderLookup(e.target.value));
+      $("u_dai_pre").addEventListener("input", syncUc02Ratios);
+      $("u_hgt_pre").addEventListener("input", syncUc02Ratios);
+
+      document.querySelectorAll(".step-jump").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const targetId = btn.dataset.target;
+          const target = document.getElementById(targetId);
+          if (target) {
+            target.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+        });
+      });
+    }
+
+    function bootstrapUi() {
+      resolveApiBase()
+        .then((base) => {
+          $("api_base").value = base;
+          restoreApiKey();
+          renderLookup();
+          syncUc02Ratios();
+          loadSample();
+          persistApiConfig();
+          refreshRequirementStatus();
+        })
+        .catch((err) => {
+          console.warn("Bootstrap API config failed", err);
+          $("api_base").value = "http://127.0.0.1:8000";
+          restoreApiKey();
+          renderLookup();
+          syncUc02Ratios();
+          loadSample();
+          refreshRequirementStatus();
+        });
+    }
+
+    wireEvents();
+    setAdvancedMode(false);
+    bootstrapUi();
+  </script>
+</body>
+</html>

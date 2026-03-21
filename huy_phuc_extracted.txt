@@ -1,0 +1,31 @@
+1.  Chọn  động  cơ  và  phân  phối  tỉ  số  truyền  ●  Hiệu  suất  chung  của  hệ  thống:  
+ 
+●  Công  suất  cần  thiết  của  động  cơ:  
+ 
+●  Tỉ  số  truyền  chung:  
+ 
+2.  Tính  toán  bộ  truyền  đai  thang  ●  Vận  tốc  đai:  
+ 
+●  Chiều  dài  đai  sơ  bộ:  
+ 
+●  Số  lượng  đai  tính  toán:  
+ 
+
+
+3.  Tính  toán  bộ  truyền  bánh  răng  (Côn  &  Trụ)  A.  Ứng  suất  cho  phép:  
+●  Ứng  suất  tiếp  xúc  cho  phép:  
+ 
+●  Ứng  suất  uốn  cho  phép:  
+ 
+B.  Tính  toán  hình  học  (Bánh  răng  trụ  răng  thẳng  cơ  bản):  
+●  Khoảng  cách  trục:  
+ 
+●  Mô-đun:  m  =  (0.01/  0.02).aw  (Chọn  m  heo  tiêu  chuẩn).  ●  Số  răng  bánh  nhỏ:  z1=  (2.aw)/(m.(u+1)),  z2  =  u  .  z1.  
+C.  Kiểm  nghiệm  độ  bền:  
+●  Kiểm  nghiệm  ứng  suất  tiếp  xúc:  
+ 
+●  Kiểm  nghiệm  ứng  suất  uốn:  
+ 
+
+
+  
